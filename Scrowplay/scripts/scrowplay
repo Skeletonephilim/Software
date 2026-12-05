@@ -1,0 +1,17 @@
+#!/bin/sh
+APP="/home/lucy/Documents/scrowplay"
+ELECTRON="$APP/node_modules/electron/dist/electron"
+export DISPLAY="${DISPLAY:-:0}"
+mkdir -p "$HOME/.local/share/scrowplay"
+if [ ! -x "$ELECTRON" ]; then
+  echo "scrowplay: the app is not installed in $APP" >&2
+  exit 1
+fi
+if [ ! -f "$APP/dist/index.html" ]; then
+  echo "scrowplay: the interface has not been built. Run npm run build in $APP" >&2
+  exit 1
+fi
+cd "$APP" || exit 1
+# New session so the window stays open after the terminal command returns.
+setsid "$ELECTRON" . >>"$HOME/.local/share/scrowplay/launch.log" 2>&1 < /dev/null &
+echo "Scrowplay opened."

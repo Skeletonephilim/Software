@@ -1,0 +1,27 @@
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('scrowplay', {
+  scan: () => ipcRenderer.invoke('library:scan'),
+  loadState: () => ipcRenderer.invoke('state:load'),
+  saveState: (state) => ipcRenderer.invoke('state:save', state),
+  saveStateSync: (state) => ipcRenderer.sendSync('state:save-sync', state),
+  importFiles: () => ipcRenderer.invoke('library:import'),
+  openExternal: (url) => ipcRenderer.invoke('shell:open', url),
+  lastfm: (op, payload) => ipcRenderer.invoke('lastfm', op, payload),
+  pickCover: (playlistId) => ipcRenderer.invoke('playlist:cover', playlistId),
+  searchMusic: (query) => ipcRenderer.invoke('music:search', query),
+  latestAlbums: (artists) => ipcRenderer.invoke('music:releases', artists),
+  acquire: (song) => ipcRenderer.invoke('library:acquire', song),
+  jungleStore: (song) => ipcRenderer.invoke('jungle:store', song),
+  jungleFilm: (url) => ipcRenderer.invoke('jungle:film', url),
+  jungleClip: (song) => ipcRenderer.invoke('jungle:clip', song),
+  jungleDrop: (name) => ipcRenderer.invoke('jungle:drop', name),
+  jungleKeep: (name, song) => ipcRenderer.invoke('jungle:keep', name, song),
+  cacheUrl: (name) => `scrowplay://cache/${encodeURIComponent(name)}`,
+  radio: (body) => ipcRenderer.invoke('radio:station', body),
+  resolve: (song) => ipcRenderer.invoke('radio:resolve', song),
+  titlePlace: (artists, taken) => ipcRenderer.invoke('taste:title', artists, taken),
+  trackUrl: (id) => `scrowplay://track/${id}`,
+  streamUrl: (id) => `scrowplay://stream/${id}`,
+  artUrl: (id, ext) => `scrowplay://art/${id}.${ext || 'jpg'}`,
+});
